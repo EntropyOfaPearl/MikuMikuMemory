@@ -218,7 +218,7 @@
                     $("#cardspread").append(`<tr class="CardRow"></tr>`);
 
                     for (let x = 0; x < columns; x++) {
-                        $(".CardRow").eq(y).append(cardSpreadList[cardsAdded]);
+                        $(".CardRow").eq(y).append(`<td>${cardSpreadList[cardsAdded]}</td>`);
                         cardsAdded++;
                     }
                 }
@@ -226,11 +226,18 @@
 
 
             $("#playBtn").click(function(){
+                if(energy == 0){
+                    alert("Please wait until your energy refills!");
+                    return;
+                };
+
                 $("#mainMenu").hide();
                 $("#game").show();
                 energy -= 1;
                 localStorage.setItem("energy",energy.toString());
+                $("#lifesAmount").text(energy);
                 $("#bgm_menu")[0].pause();
+                startTimer();
                 $.getJSON("audio/music/music_info.json", function(data) {
 
                     let bound = data.music.length;
@@ -250,54 +257,160 @@
                     $("#albumCover").attr("src", `audio/music/${cover}`);
                     $("#title").text(title);
                     $("#artist").text(artist);
-                    cardGeneration(difficultyCards[selectedDifficulty]);
                 });
-
+                $("#hiscore").text(hiscore);
+                $("#score").text(score);
+                cardGeneration(difficultyCards[selectedDifficulty]);
             });
 
             
-        
-        let uncovered = 0;
-        let pairsFound = 0;
-        let locked = false;
-        $("#cardspread").on("click", ".Card", function() {
-
-            if ($(this).hasClass("Found") || $(this).hasClass("Uncovered") || locked) {
-                return;
+            let moves = 0;
+            let uncovered = 0;
+            let pairsFound = 0;
+            let locked = false;
+            let score = 0;
+            let pointsCollected = 0;
+            let gameTimePassed = 0;
+            let gameTimeTotal = Math.floor(Math.random() * (360 - 180 + 1)) + 180; //between 3 and 5 minutes for the lolz
+            let gameFinished = false;
+            if(localStorage.getItem("hiscore") == null){
+                localStorage.setItem("hiscore","0");
             }
+            let hiscore = parseInt(localStorage.getItem("hiscore"));
 
-            let character = $(this).data("character");
-
-            if (uncovered < 2) {
-                uncovered++;
-                $(this).addClass("Uncovered");
-                $(this).attr("src", `images/cards/${character}.png`);
-            }
             
-            if (uncovered == 2) {
-                locked = true;
-                setTimeout(function(){
+            $("#cardspread").on("click", ".Card", function() {
+
+                if ($(this).hasClass("Found") || $(this).hasClass("Uncovered") || locked) {
+                    return;
+                }
+
+                let character = $(this).data("character");
+
+                if (uncovered < 2) {
+                    uncovered++;
+                    $(this).addClass("Uncovered");
+                    $(this).attr("src", `images/cards/${character}.png`);
+                    moves++;
+                    $("#moves").text(moves);
+                }
+                
+                if (uncovered == 2) {
+                    locked = true;
                     let card1 = $(".Uncovered").eq(0);
                     let card2 = $(".Uncovered").eq(1);
-
+                    let pointsPerCard = Math.floor(Math.random() * (200 - 100 + 1)) + 100;//lol I <3 random
                     if (card1.data("character") == card2.data("character")) {
-                        console.log("odkryto pare");
-                        card1.removeClass("Uncovered").addClass("Found");
-                        card2.removeClass("Uncovered").addClass("Found");
-                        pairsFound++;
-                    }else{
-                        card1.removeClass("Uncovered");
-                        card1.attr("src", "images/cards/back.png");
-                        card2.removeClass("Uncovered");
-                        card2.attr("src", "images/cards/back.png");
+                        card1.before(`<p class ="points">+${pointsPerCard}</p>`)
+                        card2.before(`<p class ="points">+${pointsPerCard}</p>`)
                     }
-                    uncovered = 0;
-                    locked = false; 
-                }, 1000);
-                
-            }
-        });
+                    setTimeout(function(){
+                    
+                        if (card1.data("character") == card2.data("character")) {
+                            console.log("odkryto pare");
+                            card1.removeClass("Uncovered").addClass("Found");
+                            card2.removeClass("Uncovered").addClass("Found");
+                            pairsFound++;
+                            let rightSound = $("#rightSound")[0];
+                            rightSound.currentTime = 0;
+                            rightSound.play();
+                            $(".points").remove()
+                            pointsCollected += 2 * pointsPerCard;
+                            score = calculateScore(pointsPerCard);
+                            $("#score").text(score);
+                            if(pairsFound == difficultyCards[selectedDifficulty]){
+                                gameFinished = true;
+                                if(score > parseInt(localStorage.getItem("hiscore"))){
+                                    hiscore = score;
+                                    localStorage.setItem("hiscore",hiscore);
+                                    console.log("new hiscore")
+                                }
+                            }
 
+                        }else{
+                            card1.removeClass("Uncovered");
+                            card1.attr("src", "images/cards/back.png");
+                            card2.removeClass("Uncovered");
+                            card2.attr("src", "images/cards/back.png");
+                            let wrongSound = $("#wrongSound")[0];
+                            wrongSound.currentTime = 0;
+                            wrongSound.play();
+                        }
+                        uncovered = 0;
+                        locked = false; 
+                    }, 1000);
+                    
+                }
+            });
+
+        
+            let gameTimeMinutes = 0;
+            let gameTimeSeconds = 0;
+            let remainingGameTime = Math.floor(Math.random() * (360 - 180 + 1)) + 180;
+            let timer;
+            gameTimeMinutes = Math.floor(remainingGameTime / 60);
+            gameTimeSeconds = remainingGameTime - (60*gameTimeMinutes);
+            $("#timerSpan").text(`${gameTimeMinutes}:${gameTimeSeconds}`);
+            function startTimer(){
+               timer = setInterval(function(){
+                    gameTimePassed += 1;
+                    remainingGameTime -= 1;
+                    gameTimeMinutes = Math.floor(remainingGameTime / 60);
+                    gameTimeSeconds = remainingGameTime - (60*gameTimeMinutes);
+                    $("#timerSpan").text(`${gameTimeMinutes}:${(gameTimeSeconds < 10)? `0`+gameTimeSeconds : gameTimeSeconds}`);
+                    if (remainingGameTime <= 30) {
+                        $("#timerSpan").addClass("warning");
+                    }
+                    if(remainingGameTime == 0){
+                        gameFinished = true;
+                    }   
+                    if(gameFinished){
+                        alert("GAME FINISHED!")
+                        newGame();
+                        clearInterval(timer)
+                    }
+                },1000);
+            }
+            
+
+            function calculateScore(pairPoints) {
+                let idealMoves = pairsFound * 2;
+                let efficiency = Math.min(1, idealMoves / moves);
+                let efficiencyBonus = Math.round(efficiency * 500);
+                let timeBonus = Math.ceil(remainingGameTime / 100)
+                score = pairPoints + efficiencyBonus + timeBonus;
+                return score;
+            }
+
+            function newGame() {
+
+                clearInterval(timer);
+                timer = null;
+                moves = 0;
+                uncovered = 0;
+                pairsFound = 0;
+                locked = false;
+                score = 0;
+                pointsCollected = 0;
+                gameTimePassed = 0;
+                gameFinished = false;
+                gameTimeTotal = Math.floor(Math.random() * (360 - 180 + 1)) + 180;
+                remainingGameTime = gameTimeTotal;
+                gameTimeMinutes = Math.floor(remainingGameTime / 60);
+                gameTimeSeconds = remainingGameTime % 60;
+                $(".timer-container").removeClass("warning");
+                $("#moves").first().text(0);
+                $("#timerSpan").text(`00:00`);
+                $(".CardRow").remove();
+                const audio = $("#songControls")[0];
+                audio.pause();
+                audio.currentTime = 0;
+                const music = $("#bgm_menu")[0];
+                music.play();
+                $("#mainMenu").show();
+                $("#game").hide();
+
+            }
             
 
             
@@ -363,13 +476,7 @@
             //***************************************************************************
 
             $("#newGameBtn").click(function(){
-                let audio = $("#songControls")[0];
-                audio.pause();
-                const music = $("#bgm_menu")[0];
-                music.play();
-                $("#mainMenu").show();
-                $("#game").hide();
-
+                newGame();
             })
 
             //***************************************************************************
@@ -533,7 +640,7 @@
                     return;
                 }
                 
-                let payment_sucess_chance = Math.ceil(Math.random()*100+10); //mialo byc stale ale zmieniłam zdanie (tak jest śmieszniej i bardziej realistycznie)
+                let payment_sucess_chance = 25;
                 let payment_sucess_random = Math.ceil(Math.random()*100+1);
                 $("#pay").attr("disabled","disabled")
                 $("#back2Shop").attr("disabled","disabled")
@@ -728,17 +835,19 @@
         </div>
     </div>
     <div id="game">
+        <audio  id="rightSound" src="audio/feedback/right.mp3" preload="auto"></audio>
+        <audio  id="wrongSound" src="audio/feedback/wrong.mp3" preload="auto"></audio>
         <main id="gameTable">
             <table id="cardspread"></table>
         </main>
         <aside id="sideBar">
             <div id="gameInfo">
                 <div id="timer">
-                    <p><span id="timerSpan"></span></p>
+                    <p><span id="timerSpan">00:00</span></p>
                 </div>
-                <p>Moves: <span id="moves"></span></p>
-                <p>Points: <span id="moves"></span></p>
-                <p>Highscore: <span id="moves"></span></p>
+                <p>Moves: <span id="moves">0</span></p>
+                <p>Score: <span id="score">0</span></p>
+                <p>Highscore: <span id="hiscore">0</span></p>
                 <button class="prettyBtn" id="newGameBtn">New game!</button>
             </div>
             <div id="playlist">

@@ -1,17 +1,14 @@
-!!!RUN ON LOCALSERVER ELSE JSON, LOCALSTORAGE NO WORKEY!!!!!!!!!!!
 !!procesowanie platnosci troche zajmuje (dodane dla realizmu)!!
-!!trzeba zezwolić na autoodtwarzanie, rozwiązanie działające lokalnie, ma problemy z serwerem !!!!
-
-to miał być 1 plik czy pare? lepiej by chyba było na paru ale na jednym  było śmieszniej.
+!!trzeba zezwolić na autoodtwarzanie!!!!
 
 Zmiany od założeń projektu:
-poziomy trudności zamiast w selectcie są w png bo ładniej wyglądają 😊😊
+poziomy trudności zamiast w selectcie są w png bo ładniej wyglądają 😊😊, mają też inne nazwy bo śmieszne
 dodanie ekranu startowego, uzasadnienie: fajnie wygląda.
-zmiana systemu punktacji z liczby ruchów, na punkty * czas/ ruchy
-punkty są liczone po parze odkrytej, po odkryciu 2 par w przeciągu 15 sekund włącza się mnożnik na 15 sekund, dający podwójne punkty za parę
-zmiana czasu z liczonego od zera, na odliczany od określonego dla poziomu trudności, uzasadnienie: większa presja
+zmiana systemu punktacji z liczby ruchów, na punkty + bonusCzasowy + bonusRuchow
+punkty są liczone po parze odkrytej
+zmiana czasu z liczonego od zera, na odliczany od psuedolosowego od 3 do 6 minut, uzasadnienie: większa presja
 dodanie mikrotranzakcji : $$$$
-system żyć regenerujący się co 15 min: ograniczenie darmowej gry użytkonika, więcej pieniędzy z mikrotranzakcji $$$$$
+system żyć regenerujący się po czasie: ograniczenie darmowej gry użytkonika, więcej pieniędzy z mikrotranzakcji $$$$$
 formularz z walidacją danych karty kredytowej : czymś trzeba za mikrotranzakcje zapłacić
 dodanie panelu bocznego: wyświetla czas, punkty, playliste, najlepszy wynik, przycisk nowej gry
 playlista : umila gre :3, zapycha UI

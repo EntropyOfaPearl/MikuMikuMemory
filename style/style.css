@@ -551,11 +551,6 @@ adnotacja @keyframes służy do
     box-sizing: border-box;
 }
 
-#gameInfo {
-    height: 22vh;
-    width: 100%;
-    flex-shrink: 0;
-}
 
 #playlist {
     flex: 1;
@@ -671,22 +666,6 @@ adnotacja @keyframes służy do
 }
 
 
-#newGameBtn{
-    width: 15vw;
-    font-size: medium;
-    padding: 10px;
-    height: fit-content;
-    background:linear-gradient(#ec1e74,#d78fad);
-    border-color: #47182c;
-    color: #47182c;
-}
-
-#newGameBtn:hover{
-    border-color: #efe0e8;
-    color: #efe0e8;
-}
-
-
     
 .Card {
     height: 22vh;
@@ -713,4 +692,62 @@ adnotacja @keyframes służy do
     border-spacing: 0;
     margin: 0;
     flex: 0 0 auto;
+}
+
+.points{
+    color: #ec1e74;
+    font-weight: bolder;
+    position: sticky;
+    display: flex;
+    text-align: center;
+
+}
+
+
+#gameInfo {
+    height: 22vh;
+    width: 100%;
+    flex-shrink: 0;
+    text-align: center;
+}
+
+
+#newGameBtn{
+    width: 15vw;
+    font-size: medium;
+    padding: 10px;
+    height: fit-content;
+    margin: 10px auto;
+    background:linear-gradient(#ec1e74,#d78fad);
+    border-color: #47182c;
+    color: #47182c;
+}
+
+#newGameBtn:hover{
+    border-color: #efe0e8;
+    color: #efe0e8;
+}
+
+#timer{
+    font-size: 25px;
+    padding: 5px;
+    color: #6e2b48;
+    text-shadow: 1px 1px  #320f1e6b;
+    letter-spacing: 10px;
+}
+
+.warning{
+    animation: timerBlink 1s infinite;
+}
+
+@keyframes timerBlink {
+    0%, 100% {
+        color: #95e5dd;
+        text-shadow: 0 0 12px #95e5dd;
+    }
+
+    50% {
+        color: #320f1e;
+        text-shadow: none;
+    }
 }
