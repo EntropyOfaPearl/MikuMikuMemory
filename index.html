@@ -176,9 +176,7 @@
                 let everythingElse = $(".difficultySelect").not(this);
                 everythingElse.addClass("unfocused");
                 everythingElse.removeClass("difficultySelected");
-                $("#playBtn").removeAttr("disabled")
-                console.log(selectedDifficulty)
-                
+                $("#playBtn").removeAttr("disabled")                
             });
 
 
@@ -192,7 +190,7 @@
                 let cardSpreadList = [];
                 for(let i = 0; i < amount; i++){
                     for( let j =0; j < 2; j++){
-                        cards.push(`<img src="images/cards/back.png" data-character="${cardset[i]}">`);
+                        cards.push(`<img src="images/cards/back.png" class="Card" data-character="${cardset[i]}">`);
                     }
                 }
                 //nie mam pojęcia co ja tutaj robię, jeśli to zadziała to się zdziwię. złożoność obliczeniowa prawdopodbnie będzie koszmarnie duża...ale co z tego? każdy ma ram, prawda? :)
@@ -207,7 +205,23 @@
                     randomCard = Math.floor(Math.random() * cards.length);
                     cardSpreadList.push(cards.splice(randomCard, 1)[0]);
                 }
-                console.log(cardSpreadList)
+                
+                //spagetti code goes brrr
+                let cardsAdded = 0;
+
+                let columns = cardSpreadList.length == 20 ? 5 : 4;
+                let rows = cardSpreadList.length / columns;
+
+                $("#cardspread").empty();
+
+                for (let y = 0; y < rows; y++) {
+                    $("#cardspread").append(`<tr class="CardRow"></tr>`);
+
+                    for (let x = 0; x < columns; x++) {
+                        $(".CardRow").eq(y).append(cardSpreadList[cardsAdded]);
+                        cardsAdded++;
+                    }
+                }
             }
 
 
