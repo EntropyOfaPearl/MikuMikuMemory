@@ -320,6 +320,7 @@
                             $("#score").text(score);
                             if(pairsFound == difficultyCards[selectedDifficulty]){
                                 gameFinished = true;
+                                gameWon = true;
                                 if(score > parseInt(localStorage.getItem("hiscore"))){
                                     hiscore = score;
                                     localStorage.setItem("hiscore",hiscore);
@@ -348,6 +349,7 @@
             let gameTimeSeconds = 0;
             let remainingGameTime = Math.floor(Math.random() * (360 - 180 + 1)) + 180;
             let timer;
+            let gameWon;
             gameTimeMinutes = Math.floor(remainingGameTime / 60);
             gameTimeSeconds = remainingGameTime - (60*gameTimeMinutes);
             $("#timerSpan").text(`${gameTimeMinutes}:${gameTimeSeconds}`);
@@ -363,10 +365,10 @@
                     }
                     if(remainingGameTime == 0){
                         gameFinished = true;
-                    }   
+                        gameWon = false;
+                    }
                     if(gameFinished){
-                        alert("GAME FINISHED!")
-                        newGame();
+                        gameEnd(gameWon);
                         clearInterval(timer)
                     }
                 },1000);
@@ -380,6 +382,27 @@
                 let timeBonus = Math.ceil(remainingGameTime / 100)
                 score = pairPoints + efficiencyBonus + timeBonus;
                 return score;
+            }
+
+            function gameEnd(won){
+                $("#gameEnd").show();
+                let $gameVerdict = $("#gameVerdict");
+                let $endScore = $("#endScore");
+                let $endHiscore = $("#endHiscore");
+                let $gameEndMiku = $("#gameEndMiku");
+                let $confetti = $("#confetti")
+                if(won){
+                    $gameVerdict.text("GAME WON!")
+                    $gameEndMiku.attr("src","images/pop_up_good.png");
+                    $confetti.show();
+                }else{
+                    $gameVerdict.text("YOU LOST!")
+                    $gameEndMiku.attr("src","images/pop_up_bad.png");
+                    $confetti.hide();
+                }
+                $endScore.text(score);
+                $endHiscore.text(hiscore);
+                
             }
 
             function newGame() {
@@ -399,6 +422,7 @@
                 gameTimeMinutes = Math.floor(remainingGameTime / 60);
                 gameTimeSeconds = remainingGameTime % 60;
                 $(".timer-container").removeClass("warning");
+                $("#endGame").hide();
                 $("#moves").first().text(0);
                 $("#timerSpan").text(`00:00`);
                 $(".CardRow").remove();
@@ -473,9 +497,10 @@
                 });
             });
 
+
             //***************************************************************************
 
-            $("#newGameBtn").click(function(){
+            $("#newGameBtn #gameEndBtn").click(function(){
                 newGame();
             })
 
@@ -537,14 +562,16 @@
                     $("#catalouge").hide();
                 }else{
                     if(energy + amount <=24){
-                        gemsAmount -= price;
-                        localStorage.setItem("gems",gemsAmount);
-                        $("#gemsAmount").text(gemsAmount);
-                        energy += amount;
-                        localStorage.setItem("energy", energy);
-                        $("#lifesAmount").text(energy);
-                        $("#moneySound")[0].currentTime = 0;
-                        $("#moneySound")[0].play();
+                        if( (gemsAmount - price) >= 0){
+                            gemsAmount -= price;
+                            localStorage.setItem("gems",gemsAmount);
+                            $("#gemsAmount").text(gemsAmount);
+                            energy += amount;
+                            localStorage.setItem("energy", energy);
+                            $("#lifesAmount").text(energy);
+                            $("#moneySound")[0].currentTime = 0;
+                            $("#moneySound")[0].play();
+                        }
                     }else{
                         alert("Can't buy excessive energy. Use up what you already have.")
                     }
@@ -642,8 +669,8 @@
                 
                 let payment_sucess_chance = 25;
                 let payment_sucess_random = Math.ceil(Math.random()*100+1);
-                $("#pay").attr("disabled","disabled")
-                $("#back2Shop").attr("disabled","disabled")
+                $("#pay").prop("disabled")
+                $("#back2Shop").prop("disabled")
                 if(payment_sucess_random <= payment_sucess_chance){
                     setTimeout(function(){
                         gemsAmount += amount;
@@ -662,8 +689,8 @@
                         alert("There was an error processing your payment.");
                         $("#difficultySelectDiv").show();
                         $("#shop").hide();
-                        $("#pay").removeAttr("disabled","disabled")
-                        $("#back2Shop").removeAttr("disabled","disabled")
+                        $("#pay").removeProp("disabled")
+                        $("#back2Shop").removeProp("disabled")
                     },5000);
                 }
                 
@@ -871,8 +898,22 @@
                 </div>
             </div>
         </aside>
+        <div id="gameEnd">
+            <img src="images/endgame.gif" id="confetti">
+            <div id="endGamePopUp">
+                <div id="endGameMessage">
+                    <h1 id="gameVerdict">GAME WON!</h1>
+                    <h2>SCORE:<span id="endScore">0</span></h2>
+                    <h2>HISCORE:<span id="endHiscore">0</span></h2>
+                    <button class="prettyBtn" id="gameEndBtn">NEW GAME!</button>
+                    <img src="images/pop_up_good.png" id="gameEndMiku">
+                </div>
+            </div>
+        </div>
     </div>
     
-    <div id="popUpMessage"></div> <!--I ain't coding that anytime soon <//3-->
+    <div id="popUpMessage">
+
+    </div>
 </body>
 </html>

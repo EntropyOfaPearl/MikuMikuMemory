@@ -751,3 +751,73 @@ adnotacja @keyframes służy do
         text-shadow: none;
     }
 }
+
+
+#gameEnd{
+    width: 100vw;
+    height: 100vh;
+    position: absolute;
+    background-color: #6e2b4885;
+    display: none;
+}
+#confetti{
+    width: 100vw;
+    height: 100vh;
+    position: absolute;
+    opacity: 1;
+    mix-blend-mode: lighten;
+    pointer-events: none;
+}
+
+#endGamePopUp{
+    width: 70vw;
+    height: 80vh;
+    border-radius: 25px;
+    background-color: #FFF;
+    box-shadow: 0px 0px 0px 15px #fff;
+    border: #ff2282 5px dashed;
+    overflow: visible;
+    margin: 10vh 15vw;
+    margin-top:6vh;
+    box-sizing: border-box;
+    position: absolute;
+    
+    
+}
+
+#endGameMessage{
+    background: linear-gradient(#ec1e74,#ffaed1);
+    padding:30px;
+    border: #FFF 5px solid;
+    border-radius: 25px;
+    overflow: visible;
+    box-sizing: border-box;
+    height: 78vh;
+    text-align: center;
+}
+
+#endGameMessage h1{
+    font-size: 100px;
+    color: #f5ebf0;
+    padding: 25px;
+}
+
+#endGameMessage h2{
+    font-size: 35px;
+    color: #a4fff6;
+    padding: 10px;
+}
+
+
+#gameEndBtn{
+    position: absolute;
+    bottom:15vh;
+    left: 25vw;
+}
+
+#gameEndMiku{
+    height: 45vh;
+    position: absolute;
+    bottom: 5vh;
+    left:2vw;
+}

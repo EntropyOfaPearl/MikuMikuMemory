@@ -1,7 +1,3 @@
-ekran zwycięstwa (z pop upem) <//3
-
--czas, punkty <///////3
-
 
 po tym (bardzo mi sie nie chce):
 
@@ -9,10 +5,8 @@ po tym (bardzo mi sie nie chce):
 
 zablokowanie harda za mikrotranzakcja (local storage + css AKA NIE CHCE MI SIE TO TAKA DROBNOSTKAAAAAAAAAAAAAAAAAAAAA)
 
-sortowanie playlisty po tytule (nie chce mi sie)
 
 usunąć komentarze pozostawione w frustracji
 
 wyczyścic kod 
 
-zapętlanie i dalsza piosenka grająca po skończeniu
