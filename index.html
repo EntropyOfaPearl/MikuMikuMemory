@@ -254,6 +254,52 @@
                 });
 
             });
+
+            
+        
+        let uncovered = 0;
+        let pairsFound = 0;
+        let locked = false;
+        $("#cardspread").on("click", ".Card", function() {
+
+            if ($(this).hasClass("Found") || $(this).hasClass("Uncovered") || locked) {
+                return;
+            }
+
+            let character = $(this).data("character");
+
+            if (uncovered < 2) {
+                uncovered++;
+                $(this).addClass("Uncovered");
+                $(this).attr("src", `images/cards/${character}.png`);
+            }
+            
+            if (uncovered == 2) {
+                locked = true;
+                setTimeout(function(){
+                    let card1 = $(".Uncovered").eq(0);
+                    let card2 = $(".Uncovered").eq(1);
+
+                    if (card1.data("character") == card2.data("character")) {
+                        console.log("odkryto pare");
+                        card1.removeClass("Uncovered").addClass("Found");
+                        card2.removeClass("Uncovered").addClass("Found");
+                        pairsFound++;
+                    }else{
+                        card1.removeClass("Uncovered");
+                        card1.attr("src", "images/cards/back.png");
+                        card2.removeClass("Uncovered");
+                        card2.attr("src", "images/cards/back.png");
+                    }
+                    uncovered = 0;
+                    locked = false; 
+                }, 1000);
+                
+            }
+        });
+
+            
+
             
             //*******************MUZYKA*******************************************************************
 
@@ -313,6 +359,7 @@
 
                 });
             });
+
             //***************************************************************************
 
             $("#newGameBtn").click(function(){

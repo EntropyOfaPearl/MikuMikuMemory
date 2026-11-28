@@ -1,7 +1,6 @@
 -logika gry
--playlista
 -ekran boczny
-
+-naprawic system energii by nie dawalo grac gdy energia 0
 
 po tym (bardzo mi sie nie chce):
 ładne pop upy zamiast alertów (NIE CHCE MI SIEEEEEEEEEEEEEEEEEEEEEEEEE TO JEST CSS I JEDNA FUNKCJAAAA <//3)
