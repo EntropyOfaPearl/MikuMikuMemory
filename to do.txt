@@ -1,8 +1,6 @@
 
 
 
-zablokowanie harda za mikrotranzakcja (local storage + css AKA NIE CHCE MI SIE TO TAKA DROBNOSTKAAAAAAAAAAAAAAAAAAAAA)
-
 
 zrobic by strona dzialala na hostingu (Zabijcie mnie)
 

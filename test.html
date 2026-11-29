@@ -1,0 +1,950 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/4.0.0/jquery.min.js"></script>
+    <title>Miku Miku Match</title>
+    <link rel="icon" type="image/x-icon" href="images/site_icon.ico">
+    <link rel="stylesheet" href="style/style.css">
+    <link href="https://fonts.googleapis.com/css?family=Bubblegum+Sans" rel="stylesheet">
+    <script src="countries.js"></script>
+    <script>
+        $(function() {
+            let gemsAmount;
+
+            if (localStorage.getItem("gems") == null) {
+                localStorage.setItem("gems", "200");
+            }
+
+            gemsAmount = parseInt(localStorage.getItem("gems"), 10) || 0;
+            $("#gemsAmount").text(gemsAmount);
+
+            let energy;
+            let maximumEnergy = 24;
+            let regenerationTimeMinutes = 25;
+            const regenerationInterval = regenerationTimeMinutes * 60000;
+
+            if (localStorage.getItem("lastUpdate") == null) {
+                localStorage.setItem("lastUpdate", Date.now().toString());
+            }
+
+            if (localStorage.getItem("energy") == null) {
+                localStorage.setItem("energy", maximumEnergy.toString());
+            }
+
+            let lastUpdate = parseInt(localStorage.getItem("lastUpdate"), 10);
+            energy = parseInt(localStorage.getItem("energy"), 10);
+
+            if (!Number.isFinite(energy)) energy = maximumEnergy;
+            if (!Number.isFinite(lastUpdate)) lastUpdate = Date.now();
+
+            if (energy < maximumEnergy) {
+                const elapsed = Date.now() - lastUpdate;
+                const regenerated = Math.floor(elapsed / regenerationInterval);
+                energy = Math.min(maximumEnergy, energy + regenerated);
+
+                if (energy >= maximumEnergy) {
+                    lastUpdate = Date.now();
+                } else if (regenerated > 0) {
+                    lastUpdate += regenerated * regenerationInterval;
+                }
+            } else {
+                lastUpdate = Date.now();
+            }
+
+            localStorage.setItem("energy", energy.toString());
+            localStorage.setItem("lastUpdate", lastUpdate.toString());
+
+            $("#lifesAmount").text(energy);
+            $("#lifesMax").text(maximumEnergy);
+
+            function updateEnergyTimer() {
+                if (energy < maximumEnergy) {
+                    const elapsed = Date.now() - lastUpdate;
+                    const remaining = Math.max(0, regenerationInterval - elapsed);
+                    const minutes = Math.floor(remaining / 60000);
+                    const seconds = Math.floor((remaining % 60000) / 1000);
+
+                    $("#timeRemaining").text(
+                        `${String(minutes).padStart(2, "0")}:${String(seconds).padStart(2, "0")}`
+                    );
+
+                    if (remaining <= 0) {
+                        energy = Math.min(maximumEnergy, energy + 1);
+                        lastUpdate += regenerationInterval;
+
+                        if (energy >= maximumEnergy) {
+                            lastUpdate = Date.now();
+                        }
+
+                        localStorage.setItem("energy", energy.toString());
+                        localStorage.setItem("lastUpdate", lastUpdate.toString());
+                        $("#lifesAmount").text(energy);
+                    }
+                } else {
+                    $("#timeRemaining").text("");
+                }
+            }
+
+            updateEnergyTimer();
+            setInterval(updateEnergyTimer, 1000);
+
+            function popUp(type, message) {
+                $("#popUpMessage").show();
+                $("#popUpParagraph").text(message);
+
+                let image;
+                let sound;
+
+                switch (type) {
+                    case "info":
+                        image = "images/info.png";
+                        sound = "audio/ui/info.wav";
+                        break;
+                    case "success":
+                        image = "images/success.png";
+                        sound = "audio/ui/success.wav";
+                        break;
+                    case "fail":
+                        image = "images/fail.png";
+                        sound = "audio/ui/fail.wav";
+                        break;
+                    default:
+                        return;
+                }
+
+                $("#popUpImage").attr("src", image);
+                const soundEffect = $("#audioPopUp")[0];
+                soundEffect.src = sound;
+                soundEffect.currentTime = 0;
+                soundEffect.play().catch(() => {});
+            }
+
+            $("#closePopUp").click(function() {
+                $("#popUpMessage").hide();
+            });
+
+            $("#titleLogo").show();
+
+            $(".prettyBtn").on("mouseenter", function() {
+                const sound = $("#hoverSound")[0];
+                sound.currentTime = 0;
+                sound.play().catch(() => {});
+            });
+
+            $(".prettyBtn").click(function() {
+                const sound = $("#clickSound")[0];
+                sound.currentTime = 0;
+                sound.play().catch(() => {});
+                $("#titleScreen").hide();
+                $("#mainMenu").show().css("display", "flex");
+            });
+
+            $(".headerLogo").eq(0).click(function() {
+                const sound = $("#mikuSound")[0];
+                sound.currentTime = 0;
+                sound.play().catch(() => {});
+            });
+
+            let musicPlaying = false;
+
+            $(document).on("mousemove", function() {
+                if (!musicPlaying) {
+                    const music = $("#bgm_menu")[0];
+                    music.currentTime = 0;
+                    music.volume = 0.5;
+                    music.play().then(() => {
+                        musicPlaying = true;
+                    }).catch(() => {});
+                }
+            });
+
+            let counter = 0;
+
+            setInterval(function() {
+                const adLinks = [
+                    "https://piapro.net/intl/en.html",
+                    "https://games4you.pl/produkt/hatsune-miku-project-mirai-dx-3ds/",
+                    "https://open.spotify.com/artist/7HwMt9qpoww4yfE3D8886I",
+                    "https://store.steampowered.com/app/1761390/Hatsune_Miku_Project_DIVA_Mega_Mix/"
+                ];
+
+                for (let i = 1; i <= 4; i++) {
+                    const imageNumber = ((i + counter - 1) % 4) + 1;
+                    $(".adRedirect").eq(i - 1).attr("href", adLinks[imageNumber - 1]);
+                    $("#ad" + i).attr("src", `images/ads/${imageNumber}.jpg`);
+                }
+
+                counter = counter < 4 ? counter + 1 : 0;
+            }, 500);
+
+            if (localStorage.getItem("hardUnlocked") == null) {
+                localStorage.setItem("hardUnlocked", "false");
+            }
+
+            const hardUnlocked = localStorage.getItem("hardUnlocked") == "true";
+
+            if (hardUnlocked) {
+                $("#enjoyerLockedDiv").hide();
+                $("#hardDifficulty").show();
+            }
+
+            let selectedDifficulty;
+
+            $("#playBtn").attr("disabled", "disabled");
+
+            $(".difficultySelect").click(function() {
+                if ($(this).attr("id") == "lockedImg") return;
+
+                selectedDifficulty = $(this).data("difficulty");
+
+                const soundEffect = $(`#${selectedDifficulty}Sound`)[0];
+                soundEffect.volume = 1;
+                soundEffect.currentTime = 0;
+                soundEffect.play().catch(() => {});
+
+                $(this).addClass("difficultySelected").removeClass("unfocused");
+                $(".difficultySelect").not(this)
+                    .addClass("unfocused")
+                    .removeClass("difficultySelected");
+
+                $("#playBtn").removeAttr("disabled");
+            });
+
+            $("#buyHardBtn").click(function() {
+                const price = parseInt($(this).data("price"), 10);
+
+                if (gemsAmount >= price) {
+                    gemsAmount -= price;
+                    localStorage.setItem("gems", gemsAmount.toString());
+                    localStorage.setItem("hardUnlocked", "true");
+                    $("#gemsAmount").text(gemsAmount);
+                    $("#enjoyerLockedDiv").hide();
+                    $("#hardDifficulty").show();
+
+                    $("#moneySound")[0].currentTime = 0;
+                    $("#moneySound")[0].play().catch(() => {});
+                } else {
+                    popUp("info", "You're way too broke to buy that.");
+                }
+            });
+
+            const difficultyCards = { "easy": 6, "normal": 8, "hard": 10 };
+            const cardset = [
+                "miku", "rin", "len", "luka", "kaito",
+                "meiko", "gackpo", "gumi", "adachi_rei", "ia"
+            ];
+
+            function cardGeneration(amount) {
+                const cards = [];
+                const cardSpreadList = [];
+
+                for (let i = 0; i < amount; i++) {
+                    for (let j = 0; j < 2; j++) {
+                        cards.push(`<img src="images/cards/back.png" class="Card" data-character="${cardset[i]}">`);
+                    }
+                }
+
+                while (cards.length > 0) {
+                    const randomCard = Math.floor(Math.random() * cards.length);
+                    cardSpreadList.push(cards.splice(randomCard, 1)[0]);
+                }
+
+                let cardsAdded = 0;
+                const columns = cardSpreadList.length == 20 ? 5 : 4;
+                const rows = cardSpreadList.length / columns;
+
+                $("#cardspread").empty();
+
+                for (let y = 0; y < rows; y++) {
+                    $("#cardspread").append('<tr class="CardRow"></tr>');
+
+                    for (let x = 0; x < columns; x++) {
+                        $(".CardRow").eq(y).append(`<td>${cardSpreadList[cardsAdded]}</td>`);
+                        cardsAdded++;
+                    }
+                }
+            }
+
+            let moves = 0;
+            let uncovered = 0;
+            let pairsFound = 0;
+            let locked = false;
+            let score = 0;
+            let pointsCollected = 0;
+            let gameTimePassed = 0;
+            let gameTimeTotal = Math.floor(Math.random() * (360 - 180 + 1)) + 180;
+            let gameFinished = false;
+            let gameWon = false;
+
+            if (localStorage.getItem("hiscore") == null) {
+                localStorage.setItem("hiscore", "0");
+            }
+
+            let hiscore = parseInt(localStorage.getItem("hiscore"), 10) || 0;
+
+            let gameTimeMinutes = 0;
+            let gameTimeSeconds = 0;
+            let remainingGameTime = gameTimeTotal;
+            let timer;
+
+            function formatTime(seconds) {
+                const minutes = Math.floor(seconds / 60);
+                const remainingSeconds = seconds % 60;
+                return `${String(minutes).padStart(2, "0")}:${String(remainingSeconds).padStart(2, "0")}`;
+            }
+
+            $("#timerSpan").text(formatTime(remainingGameTime));
+
+            $("#playBtn").click(function() {
+                if (energy <= 0) {
+                    popUp("info", "Please wait until your energy refills!");
+                    return;
+                }
+
+                if (!selectedDifficulty) return;
+
+                moves = 0;
+                uncovered = 0;
+                pairsFound = 0;
+                locked = false;
+                score = 0;
+                pointsCollected = 0;
+                gameTimePassed = 0;
+                gameFinished = false;
+                gameWon = false;
+                gameTimeTotal = Math.floor(Math.random() * (360 - 180 + 1)) + 180;
+                remainingGameTime = gameTimeTotal;
+
+                $("#timerSpan").removeClass("warning").text(formatTime(remainingGameTime));
+                $("#moves").text(0);
+                $("#score").text(0);
+                $("#hiscore").text(hiscore);
+
+                $("#mainMenu").hide();
+                $("#game").show();
+
+                energy -= 1;
+                localStorage.setItem("energy", energy.toString());
+
+                if (energy == maximumEnergy - 1) {
+                    lastUpdate = Date.now();
+                    localStorage.setItem("lastUpdate", lastUpdate.toString());
+                }
+
+                $("#lifesAmount").text(energy);
+                $("#bgm_menu")[0].pause();
+
+                cardGeneration(difficultyCards[selectedDifficulty]);
+                startTimer();
+
+                $.getJSON("audio/music/music_info.json", function(data) {
+                    if (!data.music || data.music.length === 0) return;
+
+                    const randomSong = Math.floor(Math.random() * data.music.length);
+                    const track = data.music[randomSong];
+                    const audio = $("#songControls")[0];
+
+                    audio.src = `audio/music/${track.file_path}`;
+                    audio.currentTime = 0;
+                    audio.play().catch(() => {});
+
+                    $("#albumCover").attr("src", `audio/music/${track.cover}`);
+                    $("#title").text(track.title);
+                    $("#artist").text(track.artist);
+                });
+            });
+
+            $("#cardspread").on("click", ".Card", function() {
+                if ($(this).hasClass("Found") || $(this).hasClass("Uncovered") || locked) {
+                    return;
+                }
+
+                const character = $(this).data("character");
+
+                if (uncovered < 2) {
+                    uncovered++;
+                    $(this).addClass("Uncovered");
+                    $(this).attr("src", `images/cards/${character}.png`);
+                    moves++;
+                    $("#moves").text(moves);
+                }
+
+                if (uncovered == 2) {
+                    locked = true;
+
+                    const card1 = $(".Uncovered").eq(0);
+                    const card2 = $(".Uncovered").eq(1);
+                    const pointsPerCard = Math.floor(Math.random() * (200 - 100 + 1)) + 100;
+                    const isMatch = card1.data("character") == card2.data("character");
+
+                    if (isMatch) {
+                        card1.before(`<p class="points">+${pointsPerCard}</p>`);
+                        card2.before(`<p class="points">+${pointsPerCard}</p>`);
+                    }
+
+                    setTimeout(function() {
+                        if (isMatch) {
+                            card1.removeClass("Uncovered").addClass("Found");
+                            card2.removeClass("Uncovered").addClass("Found");
+
+                            pairsFound++;
+
+                            const rightSound = $("#rightSound")[0];
+                            rightSound.currentTime = 0;
+                            rightSound.play().catch(() => {});
+
+                            $(".points").remove();
+
+                            pointsCollected += 2 * pointsPerCard;
+                            score += calculateScore(pointsPerCard);
+                            $("#score").text(score);
+
+                            if (pairsFound == difficultyCards[selectedDifficulty]) {
+                                gameFinished = true;
+                                gameWon = true;
+
+                                if (score > hiscore) {
+                                    hiscore = score;
+                                    localStorage.setItem("hiscore", hiscore.toString());
+                                    $("#hiscore").text(hiscore);
+                                }
+
+                                gameEnd(gameWon);
+                                clearInterval(timer);
+                            }
+                        } else {
+                            card1.removeClass("Uncovered").attr("src", "images/cards/back.png");
+                            card2.removeClass("Uncovered").attr("src", "images/cards/back.png");
+
+                            const wrongSound = $("#wrongSound")[0];
+                            wrongSound.currentTime = 0;
+                            wrongSound.play().catch(() => {});
+                        }
+
+                        uncovered = 0;
+                        locked = false;
+                    }, 1000);
+                }
+            });
+
+            function startTimer() {
+                clearInterval(timer);
+
+                timer = setInterval(function() {
+                    if (gameFinished) {
+                        clearInterval(timer);
+                        return;
+                    }
+
+                    gameTimePassed++;
+                    remainingGameTime = Math.max(0, remainingGameTime - 1);
+
+                    $("#timerSpan").text(formatTime(remainingGameTime));
+
+                    if (remainingGameTime <= 30) {
+                        $("#timerSpan").addClass("warning");
+                    }
+
+                    if (remainingGameTime <= 0) {
+                        gameFinished = true;
+                        gameWon = false;
+                        gameEnd(gameWon);
+                        clearInterval(timer);
+                    }
+                }, 1000);
+            }
+
+            function calculateScore(pairPoints) {
+                const idealMoves = pairsFound * 2;
+                const efficiency = Math.min(1, idealMoves / Math.max(moves, 1));
+                const efficiencyBonus = Math.round(efficiency * 500);
+                const timeBonus = Math.ceil(remainingGameTime / 100);
+
+                return pairPoints + efficiencyBonus + timeBonus;
+            }
+
+            function gameEnd(won) {
+                $("#gameEnd").show();
+
+                const gameVerdict = $("#gameVerdict");
+                const endScore = $("#endScore");
+                const endHiscore = $("#endHiscore");
+                const gameEndMiku = $("#gameEndMiku");
+                const confetti = $("#confetti");
+                const gameEndAudio = $("#gameEndAudio");
+
+                if (won) {
+                    gameVerdict.text("GAME WON!");
+                    gameEndMiku.attr("src", "images/pop_up_good.png");
+                    confetti.show();
+                    gameEndAudio.attr("src", "audio/feedback/game_won.mp3");
+                } else {
+                    gameVerdict.text("YOU LOST!");
+                    gameEndMiku.attr("src", "images/pop_up_bad.png");
+                    confetti.hide();
+                    gameEndAudio.attr("src", "audio/feedback/game_fail.mp3");
+                }
+
+                endScore.text(score);
+                endHiscore.text(hiscore);
+
+                gameEndAudio[0].currentTime = 0;
+                gameEndAudio[0].play().catch(() => {});
+
+                $("#songControls")[0].pause();
+            }
+
+            function newGame() {
+                clearInterval(timer);
+                timer = null;
+
+                moves = 0;
+                uncovered = 0;
+                pairsFound = 0;
+                locked = false;
+                score = 0;
+                pointsCollected = 0;
+                gameTimePassed = 0;
+                gameFinished = false;
+                gameWon = false;
+                gameTimeTotal = Math.floor(Math.random() * (360 - 180 + 1)) + 180;
+                remainingGameTime = gameTimeTotal;
+
+                $("#timerSpan").removeClass("warning").text("00:00");
+                $("#gameEnd").hide();
+                $("#moves").text(0);
+                $("#score").text(0);
+                $("#cardspread").empty();
+
+                const audio = $("#songControls")[0];
+                audio.pause();
+                audio.currentTime = 0;
+
+                $("#gameEndAudio")[0].pause();
+
+                const music = $("#bgm_menu")[0];
+                music.play().catch(() => {});
+
+                $("#mainMenu").show();
+                $("#game").hide();
+            }
+
+            $("#newGameBtn, #gameEndBtn").click(function() {
+                newGame();
+            });
+
+            $.getJSON("audio/music/music_info.json", function(data) {
+                $.each(data.music, function(index, track) {
+                    const trackElement = $('<div class="track"></div>').attr("data-index", index);
+                    const previewInfo = $('<div class="previewInfo"></div>');
+
+                    trackElement.append(
+                        `<img src="audio/music/${track.cover}" class="previewCover">`
+                    );
+
+                    previewInfo.append(
+                        `<span class="previewTitle">${track.title}</span>`
+                    );
+
+                    previewInfo.append(
+                        `<span class="previewArtist">${track.artist}</span>`
+                    );
+
+                    trackElement.append(previewInfo);
+                    $("#trackSelect").append(trackElement);
+                });
+            });
+
+            const audio = $("#songControls")[0];
+
+            audio.addEventListener("play", function() {
+                $("#albumCover").addClass("spinning");
+            });
+
+            audio.addEventListener("pause", function() {
+                $("#albumCover").removeClass("spinning");
+            });
+
+            audio.addEventListener("ended", function() {
+                $("#albumCover").removeClass("spinning");
+            });
+
+            $(document).on("mouseenter", ".track", function() {
+                const sound = $("#hoverSound")[0];
+                sound.currentTime = 0;
+                sound.play().catch(() => {});
+            });
+
+            $(document).on("click", ".track", function() {
+                const sound = $("#clickSound")[0];
+                sound.currentTime = 0;
+                sound.play().catch(() => {});
+
+                const songID = parseInt($(this).data("index"), 10);
+
+                $.getJSON("audio/music/music_info.json", function(data) {
+                    const track = data.music[songID];
+                    if (!track) return;
+
+                    const audio = $("#songControls")[0];
+
+                    audio.src = `audio/music/${track.file_path}`;
+                    audio.currentTime = 0;
+                    audio.play().catch(() => {});
+
+                    $("#albumCover").attr("src", `audio/music/${track.cover}`);
+                    $("#title").text(track.title);
+                    $("#artist").text(track.artist);
+                });
+            });
+
+            $(".storeRedirect").click(function() {
+                $("#difficultySelectDiv").hide();
+                $("#shop").show();
+                $("#payment").hide();
+                $("#catalouge").show();
+            });
+
+            $.getJSON("product_list.json", function(data) {
+                $.each(data.inventory, function(index, product) {
+                    if (index % 3 == 0) {
+                        $("#offers").append("<tr></tr>");
+                    }
+
+                    $("#offers tr").eq(Math.floor(index / 3)).append("<td><div class='offer'></div></td>");
+                    $(".offer").eq(index).append(`<img src="images/shop/${product.image}">`);
+                    $(".productInfo").length <= index && $(".offer").eq(index).append('<div class="productInfo"></div>');
+                    $(".productInfo").eq(index).append(`<p>${product.amount} ${product.type}</p>`);
+                    $(".productInfo").eq(index).append(`<p>${product.price} ${product.currency}</p>`);
+                    $(".productInfo").eq(index).append(
+                        `<button class="prettyBtn buyBtn" data-amount="${product.amount}" data-type="${product.type}" data-price="${product.price}" data-currency="${product.currency == "$" ? "$" : "g"}">buy</button>`
+                    );
+                });
+            });
+
+            let type;
+            let amount;
+            let price;
+            let currencies;
+
+            $(document).on("click", ".buyBtn", function() {
+                type = $(this).data("type");
+                amount = parseInt($(this).data("amount"), 10);
+                price = parseInt($(this).data("price"), 10);
+                currencies = $(this).data("currency");
+
+                if (type == "gems") {
+                    $("#payment").show();
+                    $("#catalouge").hide();
+                } else {
+                    if (energy + amount <= maximumEnergy) {
+                        if (gemsAmount >= price) {
+                            gemsAmount -= price;
+                            localStorage.setItem("gems", gemsAmount.toString());
+                            $("#gemsAmount").text(gemsAmount);
+
+                            energy += amount;
+                            localStorage.setItem("energy", energy.toString());
+                            $("#lifesAmount").text(energy);
+
+                            if (energy >= maximumEnergy) {
+                                lastUpdate = Date.now();
+                                localStorage.setItem("lastUpdate", lastUpdate.toString());
+                                $("#timeRemaining").text("");
+                            }
+
+                            $("#moneySound")[0].currentTime = 0;
+                            $("#moneySound")[0].play().catch(() => {});
+                        } else {
+                            popUp("info", "You're way too broke to buy that.");
+                        }
+                    } else {
+                        popUp("info", "Can't buy excessive energy. Use up what you already have.");
+                    }
+                }
+            });
+
+            $("#shopExit").click(function() {
+                $("#difficultySelectDiv").show();
+                $("#shop").hide();
+            });
+
+            $("#back2shop").click(function() {
+                $("#payment").hide();
+                $("#catalouge").show();
+            });
+
+            $.each(countries, function(index, val) {
+                $("#country").append(`<option value="${val}">${val}</option>`);
+            });
+
+            $("#paymentDetails").on("submit", function(event) {
+                event.preventDefault();
+
+                const name = $("#name").val().trim();
+                const lastName = $("#lastName").val().trim();
+                const email = $("#email").val().trim();
+                const phone = $("#phone").val().trim();
+                const addressLine1 = $("#address1").val().trim();
+                const addressLine2 = $("#address2").val().trim();
+                const city = $("#city").val().trim();
+                const zipCode = $("#zipCode").val().trim();
+                const country = $("#country").val();
+
+                const mandatory = [
+                    name, lastName, email, phone, addressLine1,
+                    city, zipCode, country
+                ];
+
+                if (mandatory.some(value => value === "")) {
+                    popUp("info", "Not all fields have gotten filled!!!");
+                    return;
+                }
+
+                const phoneRegex = /^\+?[0-9\s()-]{7,20}$/;
+                const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+                const zipRegex = /^[A-Z0-9][A-Z0-9\s-]{1,10}$/i;
+
+                if (!phoneRegex.test(phone)) {
+                    popUp("info", "Invalid phone number!");
+                    return;
+                }
+
+                if (!emailRegex.test(email)) {
+                    popUp("info", "Invalid email!");
+                    return;
+                }
+
+                if (!zipRegex.test(zipCode)) {
+                    popUp("info", "Invalid ZIP code!");
+                    return;
+                }
+
+                $("#paymentDetails").hide();
+                $("#cardDetails").show().css("display", "grid");
+            });
+
+            $("#cardDetails").on("submit", function(event) {
+                event.preventDefault();
+
+                const cardNumber = $("#cardNumber").val().trim();
+                const cvv = $("#cvv").val().trim();
+                const expiration = $("#expiration").val().trim();
+
+                const cardRegex = /^\d{13,19}$/;
+                const cvvRegex = /^\d{3,4}$/;
+                const expirationRegex = /^(0[1-9]|1[0-2])\/(\d{2}|\d{4})$/;
+
+                if (!cardRegex.test(cardNumber)) {
+                    popUp("info", "Invalid card number!");
+                    return;
+                }
+
+                if (!cvvRegex.test(cvv)) {
+                    popUp("info", "Invalid CVV!");
+                    return;
+                }
+
+                if (!expirationRegex.test(expiration)) {
+                    popUp("info", "Invalid expiration date!");
+                    return;
+                }
+
+                const paymentSuccessChance = 25;
+                const paymentSuccessRandom = Math.ceil(Math.random() * 100);
+
+                $("#pay").prop("disabled", true);
+                $("#back2shop").prop("disabled", true);
+
+                if (paymentSuccessRandom <= paymentSuccessChance) {
+                    setTimeout(function() {
+                        gemsAmount += amount;
+                        localStorage.setItem("gems", gemsAmount.toString());
+                        $("#gemsAmount").text(gemsAmount);
+
+                        popUp("success", "Payment succeeded.");
+
+                        $("#difficultySelectDiv").show();
+                        $("#shop").hide();
+                        $("#pay").prop("disabled", false);
+                        $("#back2shop").prop("disabled", false);
+
+                        $("#moneySound")[0].currentTime = 0;
+                        $("#moneySound")[0].play().catch(() => {});
+                    }, 7000);
+                } else {
+                    setTimeout(function() {
+                        popUp("fail", "There was an error processing your payment.");
+
+                        $("#difficultySelectDiv").show();
+                        $("#shop").hide();
+                        $("#pay").prop("disabled", false);
+                        $("#back2shop").prop("disabled", false);
+                    }, 5000);
+                }
+            });
+        });
+    </script>
+</head>
+<body>
+    <audio id="hoverSound" src="audio/UI/hover.mp3" preload="auto"></audio>
+    <audio id="clickSound" src="audio/UI/click.mp3" preload="auto"></audio>
+
+    <div id="titleScreen">
+        <audio loop id="bgm_menu" src="audio/music/magical_cure_love_shot.mp3" preload="auto" type="audio/mpeg"></audio>
+        <img src="images/title.png" alt="title" id="titleLogo">
+        <div class="ButtonWrapper">
+            <span class="pulsingRing"></span>
+            <button id="startBtn" class="prettyBtn">Play!♥</button>
+        </div>
+    </div>
+
+    <audio id="mikuSound" src="audio/feedback/hmm.mp3" preload="auto"></audio>
+
+    <div id="mainMenu">
+        <div id="topBar">
+            <div id="mikuLogo">
+                <img src="images/site_logo.webp" class="headerLogo" alt="miku!">
+                <img src="images/title.png" class="headerLogo">
+            </div>
+
+            <div id="advertisementsDiv">
+                <a href="#" class="adRedirect" target="_blank"><img src="images/ads/1.jpg" class="advertisement" id="ad1"></a>
+                <a href="#" class="adRedirect" target="_blank"><img src="images/ads/2.jpg" class="advertisement" id="ad2"></a>
+                <a href="#" class="adRedirect" target="_blank"><img src="images/ads/3.jpg" class="advertisement" id="ad3"></a>
+                <a href="#" class="adRedirect" target="_blank"><img src="images/ads/4.jpg" class="advertisement" id="ad4"></a>
+            </div>
+
+            <div id="currencies">
+                <div class="itemBox">
+                    <p id="energy">⚡︎ <span id="lifesAmount">24</span>/<span id="lifesMax">24</span><span id="timeRemaining">00:00</span><button class="storeRedirect">+</button></p>
+                </div>
+                <div class="itemBox">
+                    <p id="gems"><span id="gemsAmount">0</span><button class="storeRedirect">+</button></p>
+                </div>
+            </div>
+        </div>
+
+        <div id="difficultySelectDiv">
+            <audio id="easySound" src="audio/feedback/easy_game_begin.wav" preload="auto"></audio>
+            <audio id="normalSound" src="audio/feedback/medium_game_start.wav" preload="auto"></audio>
+            <audio id="hardSound" src="audio/feedback/hard_game_begin.wav" preload="auto"></audio>
+            <img src="images/select_diff_text.png" id="difficultySelectText">
+
+            <div id="difficultyImages">
+                <img src="images/larp.png" alt="easy" data-difficulty="easy" class="difficultySelect">
+                <img src="images/casual.png" alt="normal" data-difficulty="normal" class="difficultySelect">
+                <img src="images/enjoyer.png" alt="hard" data-difficulty="hard" class="difficultySelect" id="hardDifficulty">
+
+                <div id="enjoyerLockedDiv">
+                    <img src="images/enjoyer_locked.png" alt="hard" class="difficultySelect" id="lockedImg">
+                    <button id="buyHardBtn" data-price="5000">!!5000 gems!!</button>
+                </div>
+
+                <button id="playBtn" class="prettyBtn" disabled>Play!♥</button>
+            </div>
+        </div>
+
+        <div id="shop">
+            <div id="catalouge">
+                <button class="backBtn" id="shopExit">X</button>
+                <div id="inventoryWrapper">
+                    <div id="inventory">
+                        <table id="offers"></table>
+                    </div>
+                </div>
+                <div id="brokeYoungLady">
+                    <img src="images/shop/support_poor_young_adults_please.png">
+                </div>
+            </div>
+
+            <audio id="moneySound" src="audio/UI/moneymoneymoney.mp3" preload="auto"></audio>
+
+            <div id="payment">
+                <button class="backBtn" id="back2shop">X</button>
+
+                <form id="paymentDetails" class="formPretty">
+                    <div class="formGroup"><input type="text" id="name" placeholder="Name" class="formInput"></div>
+                    <div class="formGroup"><input type="text" id="lastName" placeholder="Last Name" class="formInput"></div>
+                    <div class="formGroup"><input type="email" id="email" placeholder="E-mail" class="formInput"></div>
+                    <div class="formGroup"><input type="tel" id="phone" placeholder="Phone" class="formInput"></div>
+                    <div class="formGroup fullWidth"><input type="text" id="address1" placeholder="Address line 1" class="inputLong"></div>
+                    <div class="formGroup fullWidth"><input type="text" id="address2" placeholder="Address line 2" class="inputLong"></div>
+                    <div class="formGroup"><input type="text" id="city" placeholder="City" class="formInput"></div>
+                    <div class="formGroup"><input type="text" id="zipCode" placeholder="Zip code" class="formInput"></div>
+                    <div class="formGroup fullWidth">
+                        <select id="country" class="formSelect" required>
+                            <option value="" selected disabled>Select your country</option>
+                        </select>
+                    </div>
+                    <button id="forward" class="formButton">Next</button>
+                </form>
+
+                <form id="cardDetails" class="formPretty">
+                    <div class="formGroup fullWidth">
+                        <input id="cardNumber" maxlength="19" inputmode="numeric" type="text" placeholder="Card Number" class="inputLong">
+                    </div>
+                    <div class="formGroup"><input type="text" id="expiration" placeholder="Exp/date" class="formInput"></div>
+                    <div class="formGroup"><input type="text" id="cvv" placeholder="CVV" class="formInput"></div>
+                    <button id="pay" class="formButton">Pay</button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <div id="game">
+        <audio id="rightSound" src="audio/feedback/right.mp3" preload="auto"></audio>
+        <audio id="wrongSound" src="audio/feedback/wrong.mp3" preload="auto"></audio>
+
+        <main id="gameTable">
+            <table id="cardspread"></table>
+        </main>
+
+        <aside id="sideBar">
+            <div id="gameInfo">
+                <div id="timer"><p><span id="timerSpan">00:00</span></p></div>
+                <p>Moves: <span id="moves">0</span></p>
+                <p>Score: <span id="score">0</span></p>
+                <p>Highscore: <span id="hiscore">0</span></p>
+                <button class="prettyBtn" id="newGameBtn">New game!</button>
+            </div>
+
+            <div id="playlist">
+                <div id="trackInfo">
+                    <img src="audio/music/covers/placeholder.jpg" alt="album cover" id="albumCover">
+                    <span id="title">Nothing is playing...</span>
+                    <br>
+                    <span id="artist"></span>
+                    <audio controls id="songControls"></audio>
+                </div>
+                <div id="trackSelect"></div>
+            </div>
+        </aside>
+
+        <div id="gameEnd">
+            <audio preload="auto" id="gameEndAudio"></audio>
+            <img src="images/endgame.gif" id="confetti">
+            <div id="endGamePopUp">
+                <div id="endGameMessage">
+                    <h1 id="gameVerdict">GAME WON!</h1>
+                    <h2>SCORE:<span id="endScore">0</span></h2>
+                    <h2>HISCORE:<span id="endHiscore">0</span></h2>
+                    <button class="prettyBtn" id="gameEndBtn">NEW GAME!</button>
+                    <img src="images/pop_up_good.png" id="gameEndMiku">
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div id="popUpMessage">
+        <div id="popUpInside">
+            <audio id="audioPopUp" preload="auto"></audio>
+            <p id="popUpParagraph">PAYMENT FAILED</p>
+            <img src="images/pop_up_good.png" id="popUpImage">
+            <button class="backBtn" id="closePopUp">X</button>
+        </div>
+    </div>
+</body>
+</html>

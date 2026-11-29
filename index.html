@@ -746,8 +746,8 @@
                 
                 let payment_sucess_chance = 25;
                 let payment_sucess_random = Math.ceil(Math.random()*100+1);
-                $("#pay").prop("disabled")
-                $("#back2Shop").prop("disabled")
+                $("#pay").prop("disabled",true)
+                $("#back2Shop").prop("disabled",true)
                 if(payment_sucess_random <= payment_sucess_chance){
                     setTimeout(function(){
                         gemsAmount += amount;
@@ -756,8 +756,8 @@
                         popUp("success","Payment succeeded.");
                         $("#difficultySelectDiv").show();
                         $("#shop").hide();
-                        $("#pay").removeAttr("disabled","disabled")//musi byc to samo inaczej wykonuje sie odrazu
-                        $("#back2Shop").removeAttr("disabled","disabled");
+                        $("#pay").removeProp("disabled")
+                        $("#back2Shop").removeProp("disabled");
                         $("#moneySound")[0].currentTime = 0;
                         $("#moneySound")[0].play();
                     },7000);

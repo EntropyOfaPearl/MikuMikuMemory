@@ -1,4 +1,4 @@
-!!procesowanie platnosci troche zajmuje (dodane dla realizmu)!!
+!!przetwarzanie platnosci troche zajmuje i może ale nie musi wywalać błędu bo tak (dodane dla realizmu)!!
 !!trzeba zezwolić na autoodtwarzanie!!!!
 
 Zmiany od założeń projektu:
@@ -11,8 +11,20 @@ dodanie mikrotranzakcji : $$$$
 system żyć regenerujący się po czasie: ograniczenie darmowej gry użytkonika, więcej pieniędzy z mikrotranzakcji $$$$$
 formularz z walidacją danych karty kredytowej : czymś trzeba za mikrotranzakcje zapłacić
 dodanie panelu bocznego: wyświetla czas, punkty, playliste, najlepszy wynik, przycisk nowej gry
-playlista : umila gre :3, zapycha UI
+playlista : umila gre, zapycha UI
 czas, najlepszy wynik przesunięty z góry ekranu na panel boczny : czystszy wygląd
 dźwięki, muzyczka - jeszcze bardziej stymuluje receptory dopaminy by użytkownik dał mi $$$$$$$$$$$, po czasie mogą denerwować, dlatego oferuję playliste
 
 
+
+oryginalne założenia projektu:
+Trzy poziomy trudności do wyboru ( select  12 kart 6 par), 16 kart 8 par), 20 kart 10 par). Plansza
+generowana w JavaScript pętlą ( for + append ), a nie wpisana ręcznie w HTML.
+Karty tasowane losowo przy każdej nowej grze.
+Kliknięcie odkrywa kartę. Po odkryciu dwóch kart: para zostaje odkryta na stałe, a niepasujące karty
+zakrywają się po 1 sekundzie ( setTimeout ). W tym czasie nie można klikać kolejnych kart.
+Licznik ruchów i stoper liczący czas gry ( setInterval ), uruchamiany przy pierwszym kliknięciu.
+Po odkryciu wszystkich par: komunikat z czasem i liczbą ruchów, stoper zatrzymany.
+Najlepszy wynik (najmniej ruchów) zapisywany osobno dla każdego poziomu w localStorage i
+wyświetlany nad planszą.
+Przycisk „Nowa graˮ w dowolnym momencie.
