@@ -197,10 +197,22 @@
      
             },500);
 
+
+            if(localStorage.getItem("hardUnlocked") == null){
+                localStorage.setItem("hardUnlocked","false");
+            }
+            let hardUnlocked = (localStorage.getItem("hardUnlocked") == "true");
+            if(hardUnlocked){
+                $("#enjoyerLockedDiv").hide();
+                $("#hardDifficulty").show();
+            }
+
             let selectedDifficulty;
             //soon this game will be like half life and will require coconut.png to not crash 
             $("#playBtn").attr("disabled","disabled")//LOOKS DUMB BUT OTHERWISE REFUSES TO WORK (god knows why, because neither me nor does chat GPT know and sure as hell i ain't paying for claude or any ai <//3 
             $(".difficultySelect").click(function(){
+                if($(this).attr("id") == "lockedImg"){return;}
+
                 selectedDifficulty = $(this).data("difficulty");
                 let soundEffect = $(`#${selectedDifficulty}Sound`)[0];
                 soundEffect.volume = 1;
@@ -214,6 +226,23 @@
                 $("#playBtn").removeAttr("disabled")                
             });
 
+
+            $("#buyHardBtn").click(function(){
+                let price = parseInt($(this).data("price"));
+                if( (gemsAmount - price) >= 0){
+                    gemsAmount -= price;
+                    localStorage.setItem("gems",gemsAmount);
+                    localStorage.setItem("hardUnlocked","true");
+                    $("#gemsAmount").text(gemsAmount);
+                    $("#enjoyerLockedDiv").hide();
+                    $("#hardDifficulty").show();
+                    $("#moneySound")[0].currentTime = 0;
+                    $("#moneySound")[0].play();
+                }else{
+                    popUp("info","You're way too broke to buy that.")
+                }
+            })
+    
 
             let difficultyCards = {"easy":6,"normal":8,"hard":10};
             let cardset = ["miku","rin","len","luka","kaito","meiko","gackpo","gumi","adachi_rei","ia"];
@@ -617,6 +646,8 @@
                             $("#lifesAmount").text(energy);
                             $("#moneySound")[0].currentTime = 0;
                             $("#moneySound")[0].play();
+                        }else{
+                            popUp("info","You're way too broke to buy that.")
                         }
                     }else{
                         popUp("info","Can't buy excessive energy. Use up what you already have.")
@@ -807,7 +838,12 @@
             <div id="difficultyImages">
                 <img src="images/larp.png" alt="easy" data-difficulty="easy" class="difficultySelect">
                 <img src="images/casual.png" alt="normal" data-difficulty="normal" class="difficultySelect">
-                <img src="images/enjoyer.png" alt="hard" data-difficulty="hard" class="difficultySelect">
+                <img src="images/enjoyer.png" alt="hard" data-difficulty="hard" class="difficultySelect" id="hardDifficulty">
+                <div id="enjoyerLockedDiv">
+                    <img src="images/enjoyer_locked.png" alt="hard" class="difficultySelect" id="lockedImg">
+                    <button id="buyHardBtn" data-price="5000">!!5000 gems!!</button>
+
+                </div>
 
                 <button id="playBtn" class="prettyBtn" disabled>Play!♥</button>
             </div>

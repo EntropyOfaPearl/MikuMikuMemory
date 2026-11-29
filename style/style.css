@@ -234,7 +234,7 @@ adnotacja @keyframes służy do
 
 
 
-.difficultySelect:hover {
+.difficultySelect:hover, #enjoyerLockedDiv:hover{
     transform: scale(1.1);
     transition: 1s ease-out;
 
@@ -870,3 +870,39 @@ adnotacja @keyframes służy do
     top:45%;
 
  }
+
+
+ #hardDifficulty{
+    display: none;
+ }
+
+#enjoyerLockedDiv {
+    position: relative;
+    display: inline-block;
+    overflow: visible;
+}
+
+#enjoyerLockedDiv img {
+    height: 60vh;
+    border-radius: 50px;
+    box-shadow: #6e2b4860 15px 15px 10px;
+    display: block;
+}
+
+#buyHardBtn {
+    background-color: #e2ae04;
+    border: #000 solid 10px;
+    padding: 20px;
+    font-size: larger;
+    color: #000;
+    position: absolute;
+
+    top: 50%;
+    left: 0;
+    width: 100%;
+    box-sizing: border-box;
+
+    transform: translateY(-50%);
+    border-radius: 15px;
+    z-index: 2;
+}
