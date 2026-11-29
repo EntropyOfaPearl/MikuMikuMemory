@@ -101,6 +101,41 @@
             //***************************************************************************
 
 
+            //***************************************************************************
+            //***********************KOD DO ALERTU***************************************   
+            //***************************************************************************
+            function popUp(type,message){
+                $("#popUpMessage").show();
+                let $paragraph = $("#popUpParagraph");
+                let $image = $("#popUpImage");
+                let $soundEffect = $("#audioPopUp");
+                $paragraph.text(message)
+                switch(type){
+                    case "info":
+                        $image.attr("src","images/info.png");
+                        $soundEffect.attr("src","audio/ui/info.wav");
+                    break;
+                    case "success":
+                        $image.attr("src","images/success.png");
+                        $soundEffect.attr("src","audio/ui/success.wav");
+                    break;
+                    case "fail":
+                        $image.attr("src","images/fail.png");
+                        $soundEffect.attr("src","audio/ui/fail.wav");
+                    break;
+                }
+                $soundEffect[0].currentTime = 0;
+                $soundEffect[0].play();
+            }
+
+
+            $("#closePopUp").click(function(){
+                $("#popUpMessage").hide();
+            })
+            //***************************************************************************
+            //***************************************************************************   
+            //***************************************************************************
+
 
             //***************************************************************************
             //***********************KOD DO EKRANU TYTUŁOWEGO****************************   
@@ -227,7 +262,7 @@
 
             $("#playBtn").click(function(){
                 if(energy == 0){
-                    alert("Please wait until your energy refills!");
+                    popUp("info","Please wait until your energy refills!");
                     return;
                 };
 
@@ -391,19 +426,30 @@
                 let $endHiscore = $("#endHiscore");
                 let $gameEndMiku = $("#gameEndMiku");
                 let $confetti = $("#confetti")
-                if(won){
-                    $gameVerdict.text("GAME WON!")
-                    $gameEndMiku.attr("src","images/pop_up_good.png");
+                let $gameEndAudio = $("#gameEndAudio");
+                
+                if (won) {
+                    $gameVerdict.text("GAME WON!");
+                    $gameEndMiku.attr("src", "images/pop_up_good.png");
                     $confetti.show();
-                }else{
-                    $gameVerdict.text("YOU LOST!")
-                    $gameEndMiku.attr("src","images/pop_up_bad.png");
+                    $gameEndAudio.attr("src", "audio/feedback/game_won.mp3");
+                } else {
+                    $gameVerdict.text("YOU LOST!");
+                    $gameEndMiku.attr("src", "images/pop_up_bad.png");
                     $confetti.hide();
+                    $gameEndAudio.attr("src", "audio/feedback/game_fail.mp3");
                 }
+
                 $endScore.text(score);
                 $endHiscore.text(hiscore);
-                
+
+                $gameEndAudio[0].currentTime = 0;
+                $gameEndAudio[0].play();
+
+                $("#songControls")[0].pause();
+
             }
+
 
             function newGame() {
 
@@ -422,7 +468,7 @@
                 gameTimeMinutes = Math.floor(remainingGameTime / 60);
                 gameTimeSeconds = remainingGameTime % 60;
                 $(".timer-container").removeClass("warning");
-                $("#endGame").hide();
+                $("#gameEnd").hide();
                 $("#moves").first().text(0);
                 $("#timerSpan").text(`00:00`);
                 $(".CardRow").remove();
@@ -437,6 +483,9 @@
             }
             
 
+            $("#newGameBtn, #gameEndBtn").click(function(){
+                newGame();
+            })
             
             //*******************MUZYKA*******************************************************************
 
@@ -500,9 +549,6 @@
 
             //***************************************************************************
 
-            $("#newGameBtn #gameEndBtn").click(function(){
-                newGame();
-            })
 
             //***************************************************************************
             //***************************************************************************   
@@ -573,7 +619,7 @@
                             $("#moneySound")[0].play();
                         }
                     }else{
-                        alert("Can't buy excessive energy. Use up what you already have.")
+                        popUp("info","Can't buy excessive energy. Use up what you already have.")
                     }
                 }
 
@@ -614,7 +660,7 @@
                 
                 
                 if (mandatory.some(val => val === "")) { //fajna funkcja sprawdzający czy jakikolwiek element listy spełnia warunek <3
-                    alert("Not all fields have gotten filled!!!"); //zamienić alert na ładniejszą wiadmość jak będzie mi się chciało <//3
+                    popUp("info","Not all fields have gotten filled!!!"); 
                     return; 
                 }
                 
@@ -622,17 +668,17 @@
                 const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
                 const zipRegex = /^[A-Z0-9][A-Z0-9\s-]{1,10}$/i;
                 if (!phoneRegex.test(phone)) {
-                    alert("Invalid phone number!");
+                    popUp("info","Invalid phone number!");
                     return;
                 }
 
                 if (!emailRegex.test(email)) {
-                    alert("Invalid email!");
+                    popUp("info","Invalid email!");
                     return;
                 }
 
                 if (!zipRegex.test(zipCode)) {
-                    alert("Invalid ZIP code!");//zamienić alerty na ładniejsza wiadomość
+                    popUp("info","Invalid ZIP code!");//zamienić alerty na ładniejsza wiadomość
                     return;
                 }
 
@@ -653,17 +699,17 @@
                 const expirationRegex = /^(0[1-9]|1[0-2])\/(\d{2}|\d{4})$/;
 
                 if (!cardRegex.test(cardNumber)) {
-                    alert("Invalid card number!");
+                    popUp("info","Invalid card number!");
                     return;
                 }
 
                 if (!cvvRegex.test(cvv)) {
-                    alert("Invalid CVV!");
+                    popUp("info","Invalid CVV!");
                     return;
                 }
 
                 if (!expirationRegex.test(expiration)) {
-                    alert("Invalid expiration date!");
+                    popUp("info","Invalid expiration date!");
                     return;
                 }
                 
@@ -676,7 +722,7 @@
                         gemsAmount += amount;
                         localStorage.setItem("gems",gemsAmount)
                         $("#gemsAmount").text(gemsAmount);
-                        alert("Payment succeeded.");
+                        popUp("success","Payment succeeded.");
                         $("#difficultySelectDiv").show();
                         $("#shop").hide();
                         $("#pay").removeAttr("disabled","disabled")//musi byc to samo inaczej wykonuje sie odrazu
@@ -686,7 +732,7 @@
                     },7000);
                 }else{
                     setTimeout(function(){
-                        alert("There was an error processing your payment.");
+                        popUp("fail","There was an error processing your payment.");
                         $("#difficultySelectDiv").show();
                         $("#shop").hide();
                         $("#pay").removeProp("disabled")
@@ -718,6 +764,7 @@
             <button id="startBtn" class="prettyBtn">Play!♥</button>
         </div>
     </div>
+
 
 
     <audio id="mikuSound" src="audio/feedback/hmm.mp3" preload="auto"></audio>
@@ -899,6 +946,7 @@
             </div>
         </aside>
         <div id="gameEnd">
+            <audio preload="auto" id="gameEndAudio"></audio>
             <img src="images/endgame.gif" id="confetti">
             <div id="endGamePopUp">
                 <div id="endGameMessage">
@@ -912,8 +960,15 @@
         </div>
     </div>
     
-    <div id="popUpMessage">
 
+    
+    <div id="popUpMessage">
+        <div id="popUpInside">
+            <audio id="audioPopUp" preload="auto"></audio>
+            <p id="popUpParagraph">PAYMENT FAILED</p>
+            <img src="images/pop_up_good.png" id="popUpImage">
+            <button class="backBtn" id="closePopUp">X</button>
+        </div>
     </div>
 </body>
 </html>

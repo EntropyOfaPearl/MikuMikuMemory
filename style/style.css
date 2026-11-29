@@ -821,3 +821,52 @@ adnotacja @keyframes służy do
     bottom: 5vh;
     left:2vw;
 }
+
+#popUpMessage {
+    display: none;
+    width: 100vw;
+    height: 100vh;
+    position: fixed;
+    top: 0;
+    left: 0;
+    background-color: #6e2b4860;
+    z-index: 999999;
+    pointer-events: none;
+}
+
+#popUpInside {
+    position: relative;
+    z-index: 1000000;
+    width: 60vw;
+    height: 60vh;
+    background: linear-gradient(#ff8abd,#ffaed1);
+    border: #47182c 10px solid;
+    border-radius: 35px;
+    top:20vh;
+    left: 20vw;
+}
+
+ #closePopUp{
+    top:-10px;
+    left:-10px;
+    border-color: #47182c;
+    border-width: 10px;
+    pointer-events:visible;
+ }
+
+ #popUpImage{
+    height: 50vh;
+    position: absolute;
+    bottom: 15px;
+    left: 15px;
+ }
+
+ #popUpParagraph{
+    width: 30vw;
+    left: 30vw;
+    position: absolute;
+    font-size:25px;
+    color: #efe0e8;
+    top:45%;
+
+ }
