@@ -700,7 +700,7 @@ adnotacja @keyframes służy do
     position: sticky;
     display: flex;
     text-align: center;
-
+    padding: auto;
 }
 
 

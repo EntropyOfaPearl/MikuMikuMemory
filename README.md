@@ -1,3 +1,8 @@
+STRONA HOSTOWANA NA ADRESIE:
+https://entropyofapearl.github.io/MikuMikuMemory/
+
+
+UWAGI:
 !!przetwarzanie platnosci troche zajmuje i może ale nie musi wywalać błędu bo tak (dodane dla realizmu)!!
 !!trzeba zezwolić na autoodtwarzanie!!!!
 
