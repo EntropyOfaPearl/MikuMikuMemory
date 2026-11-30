@@ -5,6 +5,9 @@ https://entropyofapearl.github.io/MikuMikuMemory/
 UWAGI:
 !!przetwarzanie platnosci troche zajmuje i może ale nie musi wywalać błędu bo tak (dodane dla realizmu)!!
 !!trzeba zezwolić na autoodtwarzanie!!!!
+!!sklepy do mikrotranzakcji maja specyficzny hitbox!!
+<img width="590" height="422" alt="HITBOXY" src="https://github.com/user-attachments/assets/cf0c2278-5627-4680-b120-c3c633a75dbb" />
+
 
 Zmiany od założeń projektu:
 poziomy trudności zamiast w selectcie są w png bo ładniej wyglądają 😊😊, mają też inne nazwy bo śmieszne
